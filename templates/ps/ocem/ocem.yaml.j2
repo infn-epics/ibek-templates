@@ -1,4 +1,30 @@
 {#- alarm mask as signed 32 bit int (accepts ints and "0x.." strings) -#}
+{#- Settable CURRENT_SP range, field by field device ps over IOC ps:
+      ps.current.min given     -> min..max, rating max(|min|,|max|)
+      unipolar, sign positive  -> 0..max
+      unipolar, sign negative  -> -max..0
+      otherwise                -> empty, i.e. -IMAX..IMAX (entity default)
+    Emits IMAX (the full-scale rating, never the signed limit) when imax is
+    true, then SP_MIN<sfx> / SP_MAX<sfx>. Call it indented by 4 spaces. -#}
+{%- macro sp_range(dev_ps, ioc_ps, dflt, sfx='', imax=true) -%}
+{%- set c_max = dev_ps.get('current', {}).get('max', ioc_ps.get('current', {}).get('max', dflt)) -%}
+{%- set c_min = dev_ps.get('current', {}).get('min', ioc_ps.get('current', {}).get('min', none)) -%}
+{%- set p_mode = dev_ps.get('polarity', {}).get('mode', ioc_ps.get('polarity', {}).get('mode', '')) -%}
+{%- set p_sign = dev_ps.get('polarity', {}).get('sign', ioc_ps.get('polarity', {}).get('sign', '')) -%}
+{%- if c_min is not none -%}
+{%- set sp = {'min': c_min, 'max': c_max, 'imax': [c_min | abs, c_max | abs] | max} -%}
+{%- elif p_mode == 'unipolar' and p_sign == 'positive' -%}
+{%- set sp = {'min': 0, 'max': c_max, 'imax': c_max} -%}
+{%- elif p_mode == 'unipolar' and p_sign == 'negative' -%}
+{%- set sp = {'min': -c_max, 'max': 0, 'imax': c_max} -%}
+{%- else -%}
+{%- set sp = {'min': '', 'max': '', 'imax': c_max} -%}
+{%- endif -%}
+{%- if imax %}IMAX: {{ sp.imax }}
+    {% endif %}SP_MIN{{ sfx }}: "{{ sp.min }}"
+    SP_MAX{{ sfx }}: "{{ sp.max }}"
+{%- endmacro -%}
+
 {%- macro s32(v) -%}{%- set m = v | int(0, 0) -%}{{ m - 4294967296 if m > 2147483647 else m }}{%- endmacro -%}
 ioc_name: {{iocname}}
 description: OCEM template {{devtype}}
@@ -12,7 +38,7 @@ entities:
     P: "{{iocprefix}}"
     R: "{{alim.name}}"
     IP: {{alim.ip}}
-    IMAX: {{dev_ps.get('current', {}).get('max', ioc_ps.get('current', {}).get('max', 100))}}
+    {{ sp_range(dev_ps, ioc_ps, 100) }}
     VMAX: {{dev_ps.get('voltage', {}).get('max', ioc_ps.get('voltage', {}).get('max', 16))}}
     TCPPORT: {{alim.port | default(502)}}
     CORRECTION: {{alim.correction | default(1.8)}}  
@@ -40,6 +66,7 @@ entities:
 {%- for w in "ABCD" %}
 {%- set dev = devices[loop.index0] if loop.index0 < devices | length else {} %}
     MASKALARM_{{ w }}: {{ s32(dev.maskalarm | default(maskalarm) | default(0)) }}
+    {{ sp_range(dev.get('ps', {}), ioc_ps, 30, '_' ~ w, false) }}
 {%- endfor %}
 {% set ways = ["WAYA", "WAYB", "WAYC", "WAYD"] %}
 {%- for alim in devices %}
@@ -102,7 +129,7 @@ entities:
     R: "{{sl.name}}"
     NAME: "{{name}}"
     ADDR: {{sl.id}}
-    IMAX: {{dev_ps.get('current', {}).get('max', ioc_ps.get('current', {}).get('max', 280))}}
+    {{ sp_range(dev_ps, ioc_ps, 280) }}
     VMAX: {{dev_ps.get('voltage', {}).get('max', ioc_ps.get('voltage', {}).get('max', 40))}}
     SET_TOLERANCE: {{sl.set_tolerance | default(set_tolerance) | default(1.8)}}
     ZERO_TOLERANCE: {{sl.zero_tolerance | default(zero_tolerance) | default(1.8)}}

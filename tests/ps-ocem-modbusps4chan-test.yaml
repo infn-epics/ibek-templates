@@ -28,5 +28,15 @@ devices:
   - name: "QUATEST01"
   - name: "QUATEST02"
     maskalarm: 0x20001
+  # Way C unipolar negative: SP_MIN_C=-30 (crate max), SP_MAX_C=0.
   - name: "QUATEST03"
+    ps:
+      polarity:
+        mode: unipolar
+        sign: negative
+  # Way D explicit range: SP_MIN_D=0, SP_MAX_D=20; crate IMAX stays 30.
   - name: "QUATEST04"
+    ps:
+      current:
+        min: 0
+        max: 20

@@ -26,3 +26,10 @@ devices:
     maskalarm: "0xFFFFFFFF"
   - name: "QUATEST02"
     ip: "192.168.1.9"
+  # Unipolar positive: SP_MIN=0, SP_MAX=100 (IOC max).
+  - name: "QUATEST03"
+    ip: "192.168.1.11"
+    ps:
+      polarity:
+        mode: unipolar
+        sign: positive

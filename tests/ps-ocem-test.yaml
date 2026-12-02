@@ -24,3 +24,17 @@ devices:
         max: 40
   - name: "DHTEST02"
     id: 2
+  # Unipolar negative: SP_MIN=-280 (IOC default rating), SP_MAX=0.
+  - name: "QUATEST03"
+    id: 3
+    ps:
+      polarity:
+        mode: unipolar
+        sign: negative
+  # Explicit range wins: SP_MIN=0, SP_MAX=120, IMAX=120.
+  - name: "QUATEST04"
+    id: 4
+    ps:
+      current:
+        min: 0
+        max: 120
