@@ -237,6 +237,11 @@
                     "minimum": 0,
                     "description": "Times a power-supply command not applied within set_timeout_s is sent again (ocem E642). Devices may override this IOC-level default."
                 },
+                "kick_margin": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Zero-band kick margin in A (ocem E642): a non-zero setpoint inside zero_tolerance requested from idle first ramps to zero_tolerance + kick_margin. 0 disables the kick. Devices may override this IOC-level default."
+                },
                 "fault_ignore": {
                     "type": "array",
                     "items": {"type": "integer", "minimum": 0, "maximum": 31},
@@ -771,6 +776,11 @@
                     "type": "integer",
                     "minimum": 0,
                     "description": "Per-device times a power-supply command not applied within set_timeout_s is sent again (ocem E642)."
+                },
+                "kick_margin": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Per-device zero-band kick margin in A (ocem E642); 0 disables the kick."
                 },
                 "fault_ignore": {
                     "type": "array",
