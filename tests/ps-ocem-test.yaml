@@ -24,6 +24,7 @@ devices:
         max: 40
   - name: "DHTEST02"
     id: 2
+    kick_margin: 0     # zero-band kick disabled for this supply
   # Unipolar negative: SP_MIN=-280 (IOC default rating), SP_MAX=0.
   - name: "QUATEST03"
     id: 3

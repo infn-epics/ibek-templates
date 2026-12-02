@@ -97,6 +97,13 @@ shape:
 #   retry:          <n>   default 3     (ocem E642 only) times a command not
 #                                        applied within set_timeout_s is sent
 #                                        again; IOC-level or per device
+#   kick_margin:    <A>   default 0.5   (ocem E642 only) a non-zero setpoint
+#                                        inside zero_tolerance requested from
+#                                        idle (~1.3-1.5 A, where a smaller one
+#                                        is ignored) first ramps to
+#                                        zero_tolerance + kick_margin, then down
+#                                        to it; 0 disables the kick; IOC-level
+#                                        or per device
 #
 # They reach the IOC as the ZERO_TOLERANCE, SET_TOLERANCE and SET_TIMEOUT_S
 # parameters of the support entity (and db macros of the same names) and are
