@@ -140,8 +140,11 @@ migration:
       polarity.sign: "positive if monopolar > 0 else negative"
     note: >
       monopolar was never actually read by danfysik.yaml.j2 before this
-      refactor (dead data) - ps.polarity is still informational only here,
-      since the danfysik.ps IBEK entity has no signed-polarity parameter.
+      refactor (dead data). ps.polarity and ps.current.min now set the
+      settable CURRENT_SP range (danfysik.ps SP_MIN/SP_MAX): an explicit
+      current.min gives min..max (IMAX = max(|min|,|max|)), else unipolar
+      positive gives 0..max and unipolar negative -max..0, else -max..max.
+      IMAX stays the full-scale rating.
 
   - devtype: maccaferri               # template: maccaferriPS
     old_fields: [imax, vmax]          # NOTE: vmax was always dead - no such

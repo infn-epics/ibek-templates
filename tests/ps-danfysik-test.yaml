@@ -37,3 +37,13 @@ devices:
       polarity:
         mode: unipolar
         sign: negative
+  # Explicit range wins over polarity: SP_MIN=-60, SP_MAX=0, IMAX=60.
+  - name: "QUATEST03"
+    id: 12
+    ps:
+      polarity:
+        mode: unipolar
+        sign: negative
+      current:
+        min: -60
+        max: 0

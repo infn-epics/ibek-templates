@@ -39,10 +39,28 @@ entities:
   SCAN_FAST: "{{ device.scan_fast | default(scan_fast) | default(scan_defaults[0]) }}"
   SCAN_SLOW: "{{ device.scan_slow | default(scan_slow) | default(scan_defaults[1]) }}"
   SCAN_DIAG: "{{ device.scan_diag | default(scan_diag) | default(scan_defaults[2]) }}"
-  # NOTE: device.ps.polarity is informational only here - the danfysik.ps IBEK
-  # entity has no signed-polarity input today. Do not add one without first
-  # confirming the entity's parameter schema in the danfysik ibek-support package.
-  IMAX: {{ dev_ps.get('current', {}).get('max', ioc_ps.get('current', {}).get('max', 100.0)) }}
+  # Settable CURRENT_SP range (SP_MIN..SP_MAX), field by field device over IOC:
+  #   ps.current.min given     -> SP_MIN=min, SP_MAX=max, IMAX=max(|min|,|max|)
+  #   unipolar, sign positive  -> 0..max
+  #   unipolar, sign negative  -> -max..0
+  #   otherwise                -> empty, i.e. -IMAX..IMAX (entity default)
+  # IMAX stays the full-scale rating (DAC scaling), never the signed limit.
+  {%- set c_max = dev_ps.get('current', {}).get('max', ioc_ps.get('current', {}).get('max', 100.0)) %}
+  {%- set c_min = dev_ps.get('current', {}).get('min', ioc_ps.get('current', {}).get('min', none)) %}
+  {%- set p_mode = dev_ps.get('polarity', {}).get('mode', ioc_ps.get('polarity', {}).get('mode', '')) %}
+  {%- set p_sign = dev_ps.get('polarity', {}).get('sign', ioc_ps.get('polarity', {}).get('sign', '')) %}
+  {%- if c_min is not none %}
+  {%- set sp = {'min': c_min, 'max': c_max, 'imax': [c_min | abs, c_max | abs] | max} %}
+  {%- elif p_mode == 'unipolar' and p_sign == 'positive' %}
+  {%- set sp = {'min': 0, 'max': c_max, 'imax': c_max} %}
+  {%- elif p_mode == 'unipolar' and p_sign == 'negative' %}
+  {%- set sp = {'min': -c_max, 'max': 0, 'imax': c_max} %}
+  {%- else %}
+  {%- set sp = {'min': '', 'max': '', 'imax': c_max} %}
+  {%- endif %}
+  IMAX: {{ sp.imax }}
+  SP_MIN: "{{ sp.min }}"
+  SP_MAX: "{{ sp.max }}"
   VMAX: {{ dev_ps.get('voltage', {}).get('max', ioc_ps.get('voltage', {}).get('max', 25.0)) }}
   PREC: 3
   unimag_enable: {{ device.unimag_enable | default(true) }}
