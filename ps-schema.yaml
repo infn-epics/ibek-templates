@@ -119,16 +119,30 @@ migration:
   - devtype: E642                    # template: ocem
     old_fields: [imax, vmax]
     new_path: { current.max: imax, voltage.max: vmax }
-    polarity: unspecified            # never declared in source data; entity has no polarity input at all
+    polarity: unspecified            # never declared in source data
+    note: >
+      ps.polarity and ps.current.min set the settable CURRENT_SP range
+      (SP_MIN/SP_MAX): an explicit current.min gives min..max (IMAX =
+      max(|min|,|max|)), else unipolar positive 0..max, unipolar negative
+      -max..0, else -max..max. IMAX stays the full-scale rating.
 
   - devtype: modbusps                # template: ocem, devtype: modbusps branch
     old_fields: [imax, vmax]
     new_path: { current.max: imax, voltage.max: vmax }
-    note: "correction/correctionset are unrelated to ps: and untouched"
+    note: >
+      correction/correctionset are unrelated to ps: and untouched.
+      ps.polarity and ps.current.min set the settable CURRENT_SP range
+      (SP_MIN/SP_MAX) as for E642; IMAX is now also passed to unimag-ocem.db,
+      so CURRENT_SP is clamped to -IMAX..IMAX by default.
 
   - devtype: modbusps4chan           # template: ocem, devtype: modbusps4chan branch
     old_fields: [imax, vmax]         # IOC-level only, not per-device
     new_path: { current.max: imax, voltage.max: vmax }
+    note: >
+      IMAX is the crate rating (IOC-level ps). Each way's settable range
+      (SP_MIN_<w>/SP_MAX_<w>) comes from that device's ps.current.min/max
+      and ps.polarity over the IOC ps, as for E642; the crate IMAX does not
+      change. CURRENT_SP is clamped to -IMAX..IMAX by default.
 
   - devtype: sys8x00                 # template: danfysik (sys80it: same fields,
                                      # System 8000 "SPEC.ITALIEN" variant)
