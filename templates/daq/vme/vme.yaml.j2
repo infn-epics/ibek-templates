@@ -23,6 +23,14 @@ description: VME IOC {{iocname}} (RTEMS-pc686, VMIVME-7750)
 #       card: 0
 #       address: "0x20100000"
 #       nregs: 16
+#     - name: VMIO1E00
+#       type: vmio12-flags    # OR VMIO12 carrier with pneumatic flags
+#       address: "0x1e00"     # A16
+#       writable: true        # default false: read the limit switches only
+#       pulse: 0.5            # optional, valve pulse [s]
+#       timeout: 2.0          # optional, to reach the switch after the pulse [s]
+#       polarity: "0xff"      # optional, port polarity (0xff inverting)
+#       flags: {FL2TT001: 4}  # flag name: position on the carrier, 0..5
 #
 # A32 boards outside the BSP default window (VME 0x20000000-0x2dffffff) get a
 # 16 MB master window on the free Universe ports 3-6 (PCI 0xa0000000 on);
@@ -91,5 +99,29 @@ entities:
     nregs: {{dev.nregs}}
     vector: {{dev.vector | default(0)}}
     level: {{dev.level | default(0)}}
+{%- elif dev.type == "vmio12-flags" %}
+{%- set m = namespace(mask=0) %}
+{%- for pos in dev.flags.values() | unique %}
+{%- set m.mask = m.mask + 2 ** (pos | int) %}
+{%- endfor %}
+
+  - type: VMIO12.FlagCarrier
+    PORT: {{dev.name}}
+    P: "{{iocprefix}}:"
+    R: "{{dev.name}}:"
+    address: "{{_addr}}"
+    flag_mask: {{m.mask}}
+    polarity: "{{dev.polarity | default('0xff')}}"
+    writable: {{dev.writable | default(false) | lower}}
+    pulse: {{dev.pulse | default(0.5)}}
+    timeout: {{dev.timeout | default(2.0)}}
+{%- for flag, pos in dev.flags.items() %}
+
+  - type: VMIO12.Flag
+    PORT: {{dev.name}}
+    P: "{{iocprefix}}:"
+    R: "{{flag}}:"
+    FLAG: {{pos}}
+{%- endfor %}
 {%- endif %}
 {%- endfor %}

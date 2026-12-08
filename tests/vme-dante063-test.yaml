@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/infn-epics/ibek-templates/refs/heads/main/schemas/ioc.schema.json
+iocname: "dante063"
+iocprefix: "LINAC:DIAG"
+template: "vme"
+devgroup: diag
+devtype: vme
+devices:
+  - name: VMIO1E00
+    type: vmio12-flags
+    address: "0x1e00"
+    writable: true
+    flags: {BPFTM001: 0, FL1TS001: 1, FL1TB001: 2, FL1TB002: 3, FL2TT001: 4, FL2TT002: 5}
+  - name: VMIO2E00
+    type: vmio12-flags
+    address: "0x2e00"
+    writable: true
+    flags: {FL2TL001: 0, FL2TL002: 1, FL2TR001: 2, FL2TR002: 3, FL2A1001: 4, FL2A2001: 5}
+  - name: VMIO5E00
+    type: vmio12-flags
+    address: "0x5e00"
+    writable: true
+    flags: {FL1L1001: 0, FL1L2001: 1, FL1L2002: 2}
+  - name: VMIO7E00
+    type: vmio12-flags
+    address: "0x7e00"
+    writable: true
+    flags: {FL1TT001: 0, FL1TT002: 1, FL1TT003: 2, FL1TP001: 3, FL1TP002: 4, FL1PL101: 5}
+  - name: VMIOEE00
+    type: vmio12-flags
+    address: "0xee00"
+    writable: true
+    flags: {FL1TE001: 0, FL1TE002: 1, FL1TE003: 2, FL1EL101: 3, FL1ELPSM: 4}

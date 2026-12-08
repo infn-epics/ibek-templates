@@ -932,7 +932,7 @@
                 },
                 "type": {
                     "type": "string",
-                    "description": "vme: the board on this entry - caen-qdc (CAEN V965/V965A/V792), sis3820 (Struck scaler) or a32 (generic A32 register card)."
+                    "description": "vme: the board on this entry - caen-qdc (CAEN V965/V965A/V792), sis3820 (Struck scaler), a32 (generic A32 register card) or vmio12-flags (OR VMIO12 carrier with pneumatic flags, A16)."
                 },
                 "card_type": {
                     "type": "string",
@@ -965,6 +965,27 @@
                 "nregs": {
                     "type": "integer",
                     "description": "vme a32: number of registers."
+                },
+                "flags": {
+                    "type": "object",
+                    "additionalProperties": {"type": "integer", "minimum": 0, "maximum": 5},
+                    "description": "vme vmio12-flags: flag name to position on the carrier (0..5)."
+                },
+                "writable": {
+                    "type": "boolean",
+                    "description": "vme vmio12-flags: allow motion and lamps. Default false: the limit switches are read and the output ports are not driven."
+                },
+                "pulse": {
+                    "type": "number",
+                    "description": "vme vmio12-flags: valve pulse in seconds (default 0.5)."
+                },
+                "timeout": {
+                    "type": "number",
+                    "description": "vme vmio12-flags: time in seconds to reach the limit switch after the valve pulse (default 2.0)."
+                },
+                "polarity": {
+                    "type": "string",
+                    "description": "vme vmio12-flags: Z8536 data path polarity of all the ports (default \"0xff\", inverting)."
                 },
                 "sensor": {
                     "type": "string",
