@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/infn-epics/ibek-templates/refs/heads/main/schemas/ioc.schema.json
+iocname: dante056
+iocprefix: LINAC:DIAG
+template: vme
+devgroup: diag
+devtype: vme
+devices:
+- name: TRE
+  type: dafne-trajectory
+  address: '0x6000'

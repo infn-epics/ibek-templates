@@ -948,7 +948,7 @@
                 },
                 "type": {
                     "type": "string",
-                    "description": "vme: the board on this entry - caen-qdc (CAEN V965/V965A/V792), sis3820 (Struck scaler), a32 (generic A32 register card), vmio12-flags (OR VMIO12 carrier with pneumatic flags, A16), sem-hodoscope (LINAC SEM hodoscope, two CAEN V965), dafne-bcm (LINAC beam charge monitors of DEVIL613, A16) or dafne-kicker (accumulator kickers of DEVIL620, A16 and A24)."
+                    "description": "vme: the board on this entry - caen-qdc (CAEN V965/V965A/V792), sis3820 (Struck scaler), a32 (generic A32 register card), vmio12-flags (OR VMIO12 carrier with pneumatic flags, A16), sem-hodoscope (LINAC SEM hodoscope, two CAEN V965), dafne-bcm (LINAC beam charge monitors of DEVIL613, A16), dafne-kicker (accumulator kickers of DEVIL620, A16 and A24) or dafne-trajectory (beam position monitors of DEVIL662, A16)."
                 },
                 "card_type": {
                     "type": "string",
@@ -1035,7 +1035,11 @@
                 },
                 "tsw_address": {
                     "type": "string",
-                    "description": "vme dafne-bcm: A16 address of the timing state word (default \"0x0000\")."
+                    "description": "vme dafne-bcm and dafne-trajectory: A16 address of the timing state word (default \"0x0000\")."
+                },
+                "mux_address": {
+                    "type": "string",
+                    "description": "vme dafne-trajectory: A16 address of VXI logical address 0, for the HP E1366A multiplexers (default \"0xc000\")."
                 },
                 "lines_address": {
                     "type": "string",
