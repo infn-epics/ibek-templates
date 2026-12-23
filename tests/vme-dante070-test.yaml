@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/infn-epics/ibek-templates/refs/heads/main/schemas/ioc.schema.json
+iocname: dante070
+iocprefix: ACC:KCK
+template: vme
+devgroup: mag
+devtype: vme
+devices:
+- name: SYS
+  type: dafne-kicker
+  address: '0xf000'

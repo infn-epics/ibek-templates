@@ -44,6 +44,14 @@ description: VME IOC {{iocname}} (RTEMS-pc686, VMIVME-7750)
 #       signal_module: 0      # optional, HiADC of the signals
 #       cal_module: 1         # optional, HiADC of the calibration signals
 #       drive_lines: true     # optional, false: only read the gain lines
+#     - name: SYS             # system records; the kickers are KCKA1001...KCKA4001
+#       type: dafne-kicker    # accumulator kickers (DEVIL620)
+#       address: "0xf000"     # A16, MPV930 digital I/O
+#       dac_address: "0x730100" # optional, A24, MPV904 DAC
+#       adc_address: "0x1e00" # optional, A16, VMIO12 carrier with the VMIO22 ADC
+#       control: false        # optional, true: accept commands and set points
+#       pulse_ms: 10          # optional, length of the command pulses
+#       adc_channels: {KCKA1001: [0, 0, 0]} # optional: temperature, reservoir, HV
 #
 # A32 boards outside the BSP default window (VME 0x20000000-0x2dffffff) get a
 # 16 MB master window on the free Universe ports 3-6 (PCI 0xa0000000 on);
@@ -137,6 +145,31 @@ entities:
     P: "{{iocprefix}}:"
     R: "{{dev.name}}{{m}}:"
     M: {{loop.index0}}
+{%- endfor %}
+{%- elif dev.type == "dafne-kicker" %}
+{%- set _port = dev.port | default("KCK" ~ loop.index0) %}
+
+  - type: DafneKck.Kickers
+    PORT: {{_port}}
+    P: "{{iocprefix}}:"
+    R: "{{dev.name}}:"
+    mode: {{dev.mode | default("VME")}}
+    dio_address: "{{_addr}}"
+    dac_address: "{{dev.dac_address | default('0x730100')}}"
+    adc_address: "{{dev.adc_address | default('0x1e00')}}"
+    control: {{dev.control | default(false) | lower}}
+    pulse_ms: {{dev.pulse_ms | default(10)}}
+{%- for k in ["KCKA1001", "KCKA2001", "KCKA3001", "KCKA4001"] %}
+{%- set _ch = (dev.adc_channels | default({})).get(k, [-1, -1, -1]) %}
+
+  - type: DafneKck.Kicker
+    PORT: {{_port}}
+    P: "{{iocprefix}}:"
+    R: "{{k}}:"
+    K: {{loop.index0}}
+    temperature_channel: {{_ch[0]}}
+    reservoir_channel: {{_ch[1]}}
+    voltage_channel: {{_ch[2]}}
 {%- endfor %}
 {%- elif dev.type == "a32" %}
 

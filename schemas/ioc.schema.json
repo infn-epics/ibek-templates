@@ -948,7 +948,7 @@
                 },
                 "type": {
                     "type": "string",
-                    "description": "vme: the board on this entry - caen-qdc (CAEN V965/V965A/V792), sis3820 (Struck scaler), a32 (generic A32 register card), vmio12-flags (OR VMIO12 carrier with pneumatic flags, A16), sem-hodoscope (LINAC SEM hodoscope, two CAEN V965) or dafne-bcm (LINAC beam charge monitors of DEVIL613, A16)."
+                    "description": "vme: the board on this entry - caen-qdc (CAEN V965/V965A/V792), sis3820 (Struck scaler), a32 (generic A32 register card), vmio12-flags (OR VMIO12 carrier with pneumatic flags, A16), sem-hodoscope (LINAC SEM hodoscope, two CAEN V965), dafne-bcm (LINAC beam charge monitors of DEVIL613, A16) or dafne-kicker (accumulator kickers of DEVIL620, A16 and A24)."
                 },
                 "card_type": {
                     "type": "string",
@@ -1006,6 +1006,32 @@
                 "address1": {
                     "type": "string",
                     "description": "vme sem-hodoscope: VME address of the second QDC ('address' is the first one)."
+                },
+                "dac_address": {
+                    "type": "string",
+                    "description": "vme dafne-kicker: A24 address of the MPV904 DAC (default \"0x730100\")."
+                },
+                "adc_address": {
+                    "type": "string",
+                    "description": "vme dafne-kicker: A16 address of the VMIO12 carrier with the VMIO22 ADC (default \"0x1e00\")."
+                },
+                "control": {
+                    "type": "boolean",
+                    "description": "vme dafne-kicker: accept commands and set points (default false: only read)."
+                },
+                "pulse_ms": {
+                    "type": "integer",
+                    "description": "vme dafne-kicker: length of the command pulses in ms (default 10)."
+                },
+                "adc_channels": {
+                    "type": "object",
+                    "description": "vme dafne-kicker: ADC channels [temperature, reservoir, high voltage] by kicker name. Default: the DEVIL620 map, one channel for the three signals.",
+                    "additionalProperties": {
+                        "type": "array",
+                        "items": {"type": "integer", "minimum": 0, "maximum": 7},
+                        "minItems": 3,
+                        "maxItems": 3
+                    }
                 },
                 "tsw_address": {
                     "type": "string",
