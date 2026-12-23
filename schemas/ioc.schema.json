@@ -948,7 +948,7 @@
                 },
                 "type": {
                     "type": "string",
-                    "description": "vme: the board on this entry - caen-qdc (CAEN V965/V965A/V792), sis3820 (Struck scaler), a32 (generic A32 register card), vmio12-flags (OR VMIO12 carrier with pneumatic flags, A16), sem-hodoscope (LINAC SEM hodoscope, two CAEN V965), dafne-bcm (LINAC beam charge monitors of DEVIL613, A16) or dafne-kicker (accumulator kickers of DEVIL620, A16 and A24)."
+                    "description": "vme: the board on this entry - caen-qdc (CAEN V965/V965A/V792), sis3820 (Struck scaler), a32 (generic A32 register card), vmio12-flags (OR VMIO12 carrier with pneumatic flags, A16), sem-hodoscope (LINAC SEM hodoscope, two CAEN V965), dafne-bcm (LINAC beam charge monitors of DEVIL613, A16), dafne-kicker (accumulator kickers of DEVIL620, A16 and A24) or dafne-ice (clearing electrode supplies of DEVIL684, A16)."
                 },
                 "card_type": {
                     "type": "string",
@@ -1017,7 +1017,7 @@
                 },
                 "control": {
                     "type": "boolean",
-                    "description": "vme dafne-kicker: accept commands and set points (default false: only read)."
+                    "description": "vme dafne-kicker, dafne-ice: accept commands and set points (default false: only read)."
                 },
                 "pulse_ms": {
                     "type": "integer",
@@ -1032,6 +1032,28 @@
                         "minItems": 3,
                         "maxItems": 3
                     }
+                },
+                "dac_addresses": {
+                    "type": "array",
+                    "description": "vme dafne-ice: A16 addresses of the three MPV904 DACs (default 0xf800, 0xf900, 0xfa00).",
+                    "items": {"type": "string"},
+                    "minItems": 3,
+                    "maxItems": 3
+                },
+                "meter_address": {
+                    "type": "string",
+                    "description": "vme dafne-ice: A16 address of the HP E1326B multimeter (default \"0xc600\")."
+                },
+                "mux_addresses": {
+                    "type": "array",
+                    "description": "vme dafne-ice: A16 addresses of the two HP multiplexers (default 0xdc00, 0xdc40).",
+                    "items": {"type": "string"},
+                    "minItems": 2,
+                    "maxItems": 2
+                },
+                "settle_ms": {
+                    "type": "integer",
+                    "description": "vme dafne-ice: settling time of a multiplexer channel in ms (default 10)."
                 },
                 "tsw_address": {
                     "type": "string",

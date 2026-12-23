@@ -52,6 +52,14 @@ description: VME IOC {{iocname}} (RTEMS-pc686, VMIVME-7750)
 #       control: false        # optional, true: accept commands and set points
 #       pulse_ms: 10          # optional, length of the command pulses
 #       adc_channels: {KCKA1001: [0, 0, 0]} # optional: temperature, reservoir, HV
+#     - name: SYS             # system records; the supplies are ICEPL101...ICEPS203
+#       type: dafne-ice       # clearing electrode supplies (DEVIL684), all in A16
+#       address: "0xf000"     # MPV930 digital I/O
+#       dac_addresses: ["0xf800", "0xf900", "0xfa00"] # optional, MPV904 DACs
+#       meter_address: "0xc600" # optional, HP E1326B multimeter
+#       mux_addresses: ["0xdc00", "0xdc40"] # optional, HP E1351A/E1352A
+#       control: false        # optional, true: accept commands and set points
+#       settle_ms: 10         # optional, settling time of a multiplexer channel
 #
 # A32 boards outside the BSP default window (VME 0x20000000-0x2dffffff) get a
 # 16 MB master window on the free Universe ports 3-6 (PCI 0xa0000000 on);
@@ -170,6 +178,34 @@ entities:
     temperature_channel: {{_ch[0]}}
     reservoir_channel: {{_ch[1]}}
     voltage_channel: {{_ch[2]}}
+{%- endfor %}
+{%- elif dev.type == "dafne-ice" %}
+{%- set _port = dev.port | default("ICE" ~ loop.index0) %}
+{%- set _dac = dev.dac_addresses | default(["0xf800", "0xf900", "0xfa00"]) %}
+{%- set _mux = dev.mux_addresses | default(["0xdc00", "0xdc40"]) %}
+
+  - type: DafneIce.Supplies
+    PORT: {{_port}}
+    P: "{{iocprefix}}:"
+    R: "{{dev.name}}:"
+    mode: {{dev.mode | default("VME")}}
+    dio_address: "{{_addr}}"
+    dac1_address: "{{_dac[0]}}"
+    dac2_address: "{{_dac[1]}}"
+    dac3_address: "{{_dac[2]}}"
+    meter_address: "{{dev.meter_address | default('0xc600')}}"
+    mux1_address: "{{_mux[0]}}"
+    mux2_address: "{{_mux[1]}}"
+    control: {{dev.control | default(false) | lower}}
+    settle_ms: {{dev.settle_ms | default(10)}}
+{%- for s in ["ICEPL101", "ICEPL102", "ICEPL103", "ICEPL201", "ICEPL202", "ICEPL203",
+              "ICEPS101", "ICEPS102", "ICEPS103", "ICEPS201", "ICEPS202", "ICEPS203"] %}
+
+  - type: DafneIce.Supply
+    PORT: {{_port}}
+    P: "{{iocprefix}}:"
+    R: "{{s}}:"
+    S: {{loop.index0}}
 {%- endfor %}
 {%- elif dev.type == "a32" %}
 
