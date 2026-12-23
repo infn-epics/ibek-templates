@@ -31,6 +31,11 @@ description: VME IOC {{iocname}} (RTEMS-pc686, VMIVME-7750)
 #       timeout: 2.0          # optional, to reach the switch after the pulse [s]
 #       polarity: "0xff"      # optional, port polarity (0xff inverting)
 #       flags: {FL2TT001: 4}  # flag name: position on the carrier, 0..5
+#     - name: SEMTL001:QDC
+#       type: sem-hodoscope   # LINAC SEM hodoscope, two CAEN V965
+#       address: "0x00010000" # A32; below 16 MB it needs an entry in 'windows'
+#       address1: "0x00020000"
+#       mode: A32             # optional: A32, A24 or SIM
 #
 # A32 boards outside the BSP default window (VME 0x20000000-0x2dffffff) get a
 # 16 MB master window on the free Universe ports 3-6 (PCI 0xa0000000 on);
@@ -91,6 +96,16 @@ entities:
     level: {{dev.level | default(6)}}
     max_chans: {{dev.max_chans | default(2048)}}
     max_signals: {{dev.max_signals | default(1)}}
+{%- elif dev.type == "sem-hodoscope" %}
+
+  - type: SemHodoscope.Hodoscope
+    PORT: {{dev.port | default("SEM" ~ loop.index0)}}
+    P: "{{iocprefix}}:"
+    R: "{{dev.name}}:"
+    mode: {{dev.mode | default("A32")}}
+    address0: "{{_addr}}"
+    address1: "{{dev.address1}}"
+    pedestal_file: "{{dev.pedestal_file | default('/epics/calib/calibdatafile.txt')}}"
 {%- elif dev.type == "a32" %}
 
   - type: vme.A32Card

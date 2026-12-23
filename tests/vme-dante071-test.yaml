@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/infn-epics/ibek-templates/refs/heads/main/schemas/ioc.schema.json
+iocname: dante071
+iocprefix: LINAC:DIAG
+template: vme
+devgroup: diag
+devtype: vme
+windows:
+- port: 3
+  am: '0x0d'
+  vme_address: '0x00000000'
+  pci_address: '0xa0000000'
+  size: '0x01000000'
+devices:
+- name: SEMTL001:QDC
+  type: sem-hodoscope
+  address: '0x00010000'
+  address1: '0x00020000'

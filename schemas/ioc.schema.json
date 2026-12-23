@@ -103,6 +103,22 @@
                     "description": "Logical/physical zone grouping for this IOC (dashboard, interlock aggregation). A single zone name or a list of zone names.",
                     "$ref": "#/definitions/zones"
                 },
+                "windows": {
+                    "type": "array",
+                    "description": "vme: Universe master windows, in place of the automatic ones (free ports 3-6, PCI addresses from 0xa0000000). Needed for A32 boards below 16 MB.",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "port": {"type": "integer"},
+                            "am": {"type": "string"},
+                            "vme_address": {"type": "string"},
+                            "pci_address": {"type": "string"},
+                            "size": {"type": "string"}
+                        },
+                        "required": ["port", "vme_address", "pci_address"],
+                        "additionalProperties": false
+                    }
+                },
                 "devices": {
                     "type": "array",
                     "description": "List of devices to configure.",
@@ -932,7 +948,7 @@
                 },
                 "type": {
                     "type": "string",
-                    "description": "vme: the board on this entry - caen-qdc (CAEN V965/V965A/V792), sis3820 (Struck scaler), a32 (generic A32 register card) or vmio12-flags (OR VMIO12 carrier with pneumatic flags, A16)."
+                    "description": "vme: the board on this entry - caen-qdc (CAEN V965/V965A/V792), sis3820 (Struck scaler), a32 (generic A32 register card), vmio12-flags (OR VMIO12 carrier with pneumatic flags, A16) or sem-hodoscope (LINAC SEM hodoscope, two CAEN V965)."
                 },
                 "card_type": {
                     "type": "string",
@@ -986,6 +1002,14 @@
                 "polarity": {
                     "type": "string",
                     "description": "vme vmio12-flags: Z8536 data path polarity of all the ports (default \"0xff\", inverting)."
+                },
+                "address1": {
+                    "type": "string",
+                    "description": "vme sem-hodoscope: VME address of the second QDC ('address' is the first one)."
+                },
+                "pedestal_file": {
+                    "type": "string",
+                    "description": "vme sem-hodoscope: pedestal file on the board's NFS (default /epics/calib/calibdatafile.txt)."
                 },
                 "sensor": {
                     "type": "string",
