@@ -36,6 +36,14 @@ description: VME IOC {{iocname}} (RTEMS-pc686, VMIVME-7750)
 #       address: "0x00010000" # A32; below 16 MB it needs an entry in 'windows'
 #       address1: "0x00020000"
 #       mode: A32             # optional: A32, A24 or SIM
+#     - name: BCM             # also the start of the monitor names, BCMTE001...
+#       type: dafne-bcm       # LINAC beam charge monitors (DEVIL613), A16 boards
+#       address: "0x6000"     # IP carrier with the two HiADC
+#       tsw_address: "0x0000" # optional, timing state word
+#       lines_address: "0x1e00" # optional, VMIO12 carrier with the gain lines
+#       signal_module: 0      # optional, HiADC of the signals
+#       cal_module: 1         # optional, HiADC of the calibration signals
+#       drive_lines: true     # optional, false: only read the gain lines
 #
 # A32 boards outside the BSP default window (VME 0x20000000-0x2dffffff) get a
 # 16 MB master window on the free Universe ports 3-6 (PCI 0xa0000000 on);
@@ -106,6 +114,30 @@ entities:
     address0: "{{_addr}}"
     address1: "{{dev.address1}}"
     pedestal_file: "{{dev.pedestal_file | default('/epics/calib/calibdatafile.txt')}}"
+{%- elif dev.type == "dafne-bcm" %}
+{%- set _port = dev.port | default("BCM" ~ loop.index0) %}
+
+  - type: DafneBcm.Monitors
+    PORT: {{_port}}
+    P: "{{iocprefix}}:"
+    R: "{{dev.name}}:"
+    mode: {{dev.mode | default("VME")}}
+    tsw_address: "{{dev.tsw_address | default('0x0000')}}"
+    adc_address: "{{_addr}}"
+    signal_module: {{dev.signal_module | default(0)}}
+    cal_module: {{dev.cal_module | default(1)}}
+    adc_range: {{dev.adc_range | default(10)}}
+    lines_address: "{{dev.lines_address | default('0x1e00')}}"
+    drive_lines: {{dev.drive_lines | default(true) | lower}}
+    cal_dir: "{{dev.cal_dir | default('/epics/calib')}}"
+{%- for m in ["TE001", "TP001", "TT002", "TL001", "TR001", "TT001", "TB002", "TE002", "TM001"] %}
+
+  - type: DafneBcm.Monitor
+    PORT: {{_port}}
+    P: "{{iocprefix}}:"
+    R: "{{dev.name}}{{m}}:"
+    M: {{loop.index0}}
+{%- endfor %}
 {%- elif dev.type == "a32" %}
 
   - type: vme.A32Card

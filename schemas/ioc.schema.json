@@ -948,7 +948,7 @@
                 },
                 "type": {
                     "type": "string",
-                    "description": "vme: the board on this entry - caen-qdc (CAEN V965/V965A/V792), sis3820 (Struck scaler), a32 (generic A32 register card), vmio12-flags (OR VMIO12 carrier with pneumatic flags, A16) or sem-hodoscope (LINAC SEM hodoscope, two CAEN V965)."
+                    "description": "vme: the board on this entry - caen-qdc (CAEN V965/V965A/V792), sis3820 (Struck scaler), a32 (generic A32 register card), vmio12-flags (OR VMIO12 carrier with pneumatic flags, A16), sem-hodoscope (LINAC SEM hodoscope, two CAEN V965) or dafne-bcm (LINAC beam charge monitors of DEVIL613, A16)."
                 },
                 "card_type": {
                     "type": "string",
@@ -1006,6 +1006,34 @@
                 "address1": {
                     "type": "string",
                     "description": "vme sem-hodoscope: VME address of the second QDC ('address' is the first one)."
+                },
+                "tsw_address": {
+                    "type": "string",
+                    "description": "vme dafne-bcm: A16 address of the timing state word (default \"0x0000\")."
+                },
+                "lines_address": {
+                    "type": "string",
+                    "description": "vme dafne-bcm: A16 address of the VMIO12 carrier with the gain lines (default \"0x1e00\")."
+                },
+                "signal_module": {
+                    "type": "integer",
+                    "description": "vme dafne-bcm: HiADC module of the signals (default 0)."
+                },
+                "cal_module": {
+                    "type": "integer",
+                    "description": "vme dafne-bcm: HiADC module of the calibration signals (default 1)."
+                },
+                "adc_range": {
+                    "type": "integer",
+                    "description": "vme dafne-bcm: ADC range, 5 or 10 V (default 10)."
+                },
+                "drive_lines": {
+                    "type": "boolean",
+                    "description": "vme dafne-bcm: set the gain, inversion and calibration lines (default true); false: only read them."
+                },
+                "cal_dir": {
+                    "type": "string",
+                    "description": "vme dafne-bcm: folder of the calibration tables on the board's NFS (default /epics/calib)."
                 },
                 "pedestal_file": {
                     "type": "string",
